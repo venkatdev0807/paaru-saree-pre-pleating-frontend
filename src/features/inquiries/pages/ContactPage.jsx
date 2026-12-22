@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { MapPin, Phone, Mail, Clock, MessageCircle } from 'lucide-react';
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle.js';
 import { useBusiness } from '../../../context/BusinessContext.jsx';
+import { ENV } from '../../../config/env.js';
 import { BRAND_FALLBACK } from '../../../utils/constants.js';
 import { formatFullAddress } from '../../../utils/formatters.js';
 import { buildTelUrl, buildWhatsAppUrl } from '../../../utils/whatsapp.js';
@@ -14,12 +15,11 @@ export default function ContactPage() {
 
   const preselectedServiceId = searchParams.get('serviceId') || '';
   const fullAddress = formatFullAddress(business);
-  const whatsappUrl = business?.whatsappNumber
-    ? buildWhatsAppUrl(
-        business.whatsappNumber,
-        `Hello ${business.businessName || BRAND_FALLBACK.name}, I would like to inquire about saree pre-pleating availability.`
-      )
-    : null;
+  const whatsappNumber = business?.whatsappNumber || ENV.WHATSAPP_NUMBER;
+  const whatsappUrl = buildWhatsAppUrl(
+    whatsappNumber,
+    `Hello ${business?.businessName || BRAND_FALLBACK.name}, I would like to enquire about saree pre-pleating availability.`
+  );
 
   return (
     <div className="py-12 lg:py-16">

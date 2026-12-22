@@ -3,7 +3,7 @@ import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext.jsx';
 import { BRAND_ASSETS } from '../../config/assets.js';
 import { BRAND_FALLBACK } from '../../utils/constants.js';
-import { resolveMediaUrl } from '../../config/env.js';
+import { ENV, resolveMediaUrl } from '../../config/env.js';
 import { formatFullAddress } from '../../utils/formatters.js';
 import { buildWhatsAppUrl, buildTelUrl } from '../../utils/whatsapp.js';
 
@@ -12,10 +12,11 @@ export default function Footer() {
   const brandName = business?.businessName || BRAND_FALLBACK.name;
   const logoSrc = business?.profileImage ? resolveMediaUrl(business.profileImage) : BRAND_ASSETS.logo;
   const fullAddress = formatFullAddress(business);
-  const whatsappUrl = business?.whatsappNumber
+  const whatsappNumber = business?.whatsappNumber || ENV.WHATSAPP_NUMBER;
+  const whatsappUrl = whatsappNumber
     ? buildWhatsAppUrl(
-        business.whatsappNumber,
-        `Hello ${brandName}, I would like to inquire about saree pre-pleating services.`
+        whatsappNumber,
+        `Hello ${brandName}, I would like to enquire about saree pre-pleating services.`
       )
     : null;
 
@@ -75,7 +76,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/my-works" className="hover:text-white transition-colors">
-                  My Works
+                  Gallery
                 </Link>
               </li>
               <li>

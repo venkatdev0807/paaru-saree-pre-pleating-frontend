@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext.jsx';
 import { BRAND_ASSETS } from '../../config/assets.js';
+import { ENV, resolveMediaUrl } from '../../config/env.js';
 import { BRAND_FALLBACK } from '../../utils/constants.js';
-import { resolveMediaUrl } from '../../config/env.js';
+import { buildWhatsAppUrl } from '../../utils/whatsapp.js';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
   { to: '/services', label: 'Services' },
-  { to: '/my-works', label: 'My Works' },
-  { to: '/reviews', label: 'Reviews' },
+  { to: '/my-works', label: 'Gallery' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -25,10 +25,15 @@ export default function Navbar() {
 
   const brandName = business?.businessName || BRAND_FALLBACK.name;
   const logoSrc = business?.profileImage ? resolveMediaUrl(business.profileImage) : BRAND_ASSETS.logo;
+  const whatsappNumber = business?.whatsappNumber || ENV.WHATSAPP_NUMBER;
+  const whatsappUrl = buildWhatsAppUrl(
+    whatsappNumber,
+    `Hello ${brandName}, I would like to enquire about saree pre-pleating services.`
+  );
 
   return (
     <header className="sticky top-0 z-40 bg-[#FCF9F5]/95 backdrop-blur-sm border-b border-[#E4D8CA]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between gap-6">
         <Link
           to="/"
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5A1221]"
@@ -43,7 +48,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary navigation">
+        <nav className="hidden md:flex items-center gap-8" aria-label="Primary navigation">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -63,12 +68,15 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3 shrink-0">
-          <Link
-            to="/contact"
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-sm font-medium text-white bg-[#5A1221] hover:bg-[#3F0A15] rounded-sm whitespace-nowrap shrink-0 transition-colors duration-150"
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1B6B45] hover:bg-[#155637] rounded-sm whitespace-nowrap shrink-0 transition-colors duration-150"
           >
-            Book Now
-          </Link>
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            WhatsApp
+          </a>
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -101,12 +109,15 @@ export default function Navbar() {
             </NavLink>
           ))}
           <div className="pt-3 border-t border-[#E4D8CA]">
-            <Link
-              to="/contact"
-              className="flex items-center justify-center w-full px-5 py-3 text-sm font-medium text-white bg-[#5A1221] hover:bg-[#3F0A15] rounded-sm transition-colors"
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full px-5 py-3 text-sm font-medium text-white bg-[#1B6B45] hover:bg-[#155637] rounded-sm transition-colors"
             >
-              Book Now
-            </Link>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Enquire on WhatsApp
+            </a>
           </div>
         </nav>
       ) : null}

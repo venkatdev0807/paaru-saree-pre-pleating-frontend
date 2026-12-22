@@ -3,6 +3,7 @@ import { extractArray, extractObject } from '../utils/formatters.js';
 
 export function adaptBusiness(raw) {
   if (!raw || typeof raw !== 'object') return null;
+  if (!raw.id && !raw.business_name && !raw.name && !raw.phone && !raw.whatsapp_number) return null;
   return {
     id: raw.id ?? null,
     businessName: raw.business_name ?? raw.name ?? '',
@@ -44,9 +45,9 @@ export async function checkHealth() {
 // Public: GET /api/business
 export async function getBusiness() {
   const { data } = await api.get('/api/business');
-  const arr = extractArray(data);
+  const arr = extractArray(data, 'businesses');
   if (arr.length > 0) return adaptBusiness(arr[0]);
-  return adaptBusiness(extractObject(data));
+  return adaptBusiness(extractObject(data, 'business'));
 }
 
 // Protected: POST /api/business

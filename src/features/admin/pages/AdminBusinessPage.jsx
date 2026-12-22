@@ -5,8 +5,8 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import { createBusiness, updateBusiness } from '../../../services/businessApi.js';
 import { validateBusinessForm } from '../../../utils/validators.js';
 import { BRAND_ASSETS } from '../../../config/assets.js';
-import { resolveMediaUrl } from '../../../config/env.js';
 import Button from '../../../components/common/Button.jsx';
+import ImageUploadField from '../../../components/common/ImageUploadField.jsx';
 
 export default function AdminBusinessPage() {
   useDocumentTitle('Business Profile');
@@ -60,7 +60,7 @@ export default function AdminBusinessPage() {
       setErrors(validation);
       return;
     }
-    // test
+
     setSaving(true);
     setServerError('');
     try {
@@ -77,10 +77,6 @@ export default function AdminBusinessPage() {
       setSaving(false);
     }
   };
-
-  const logoPreview = values.profileImage
-    ? resolveMediaUrl(values.profileImage)
-    : BRAND_ASSETS.logo;
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -113,32 +109,18 @@ export default function AdminBusinessPage() {
             </div>
           ) : null}
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#EDE3D7]">
-            <img
-              src={logoPreview}
-              alt="Business logo preview"
-              className="h-20 w-20 rounded-full object-cover border border-[#C8A45D]/50 bg-white shrink-0"
+          <div className="pb-6 border-b border-[#EDE3D7]">
+            <ImageUploadField
+              label="Studio Logo / Profile Image"
+              value={values.profileImage}
+              onChange={(url) => handleChange('profileImage', url)}
+              folder="/paaru-saree/business"
+              fallbackPreview={BRAND_ASSETS.logo}
+              rounded
+              helperText="JPG, PNG, WebP, or GIF (max 10 MB). Remove to use the default studio logo."
+              error={errors.profileImage}
+              disabled={saving}
             />
-            <div className="flex-1 min-w-0">
-              <label htmlFor="biz-image" className="block text-sm font-medium text-[#24161A] mb-1.5">
-                Profile Image / Logo URL (optional)
-              </label>
-              <input
-                id="biz-image"
-                type="text"
-                value={values.profileImage}
-                onChange={(e) => handleChange('profileImage', e.target.value)}
-                placeholder="https://... or /uploads/logo.png (leave blank for official studio logo)"
-                className="w-full px-3.5 py-2 text-sm bg-[#FCF9F5] border border-[#D8C8B6] rounded-sm focus:bg-white focus:border-[#5A1221] focus:outline-none"
-              />
-              {errors.profileImage ? (
-                <p className="mt-1 text-xs text-[#991B1B]">{errors.profileImage}</p>
-              ) : (
-                <p className="mt-1 text-xs text-[#826D73]">
-                  Backend stores profile_image as a URL field (no separate logo file upload endpoint).
-                </p>
-              )}
-            </div>
           </div>
 
           <div>

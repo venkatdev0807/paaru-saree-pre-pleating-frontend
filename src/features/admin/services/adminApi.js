@@ -34,7 +34,7 @@ export async function getAdminProfile() {
   const { data } = await api.get('/api/admin/profile', {
     requiresAuth: true,
   });
-  const obj = extractObject(data) || {};
+  const obj = extractObject(data, 'admin') || {};
   return obj.admin || obj;
 }
 

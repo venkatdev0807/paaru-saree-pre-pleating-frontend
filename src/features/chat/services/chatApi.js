@@ -68,7 +68,7 @@ export async function getAdminConversations() {
   const { data } = await api.get('/api/chat/admin/conversations', {
     requiresAuth: true,
   });
-  return extractArray(data).map(adaptConversation).filter(Boolean);
+  return extractArray(data, 'conversations').map(adaptConversation).filter(Boolean);
 }
 
 // Protected: GET /api/chat/admin/conversations/:id/messages
@@ -76,7 +76,7 @@ export async function getAdminConversationMessages(conversationId) {
   const { data } = await api.get(`/api/chat/admin/conversations/${conversationId}/messages`, {
     requiresAuth: true,
   });
-  return extractArray(data).map(adaptMessage).filter(Boolean);
+  return extractArray(data, 'messages').map(adaptMessage).filter(Boolean);
 }
 
 // Protected: POST /api/chat/admin/conversations/:id/messages

@@ -25,7 +25,7 @@ export function adaptReview(raw) {
 // Public: GET /api/reviews (approved only)
 export async function getApprovedReviews() {
   const { data } = await api.get('/api/reviews');
-  return extractArray(data).map(adaptReview).filter(Boolean);
+  return extractArray(data, 'reviews').map(adaptReview).filter(Boolean);
 }
 
 // Public: POST /api/reviews
@@ -47,7 +47,7 @@ export async function getAdminReviews() {
   const { data } = await api.get('/api/reviews/admin', {
     requiresAuth: true,
   });
-  return extractArray(data).map(adaptReview).filter(Boolean);
+  return extractArray(data, 'reviews').map(adaptReview).filter(Boolean);
 }
 
 // Protected: PATCH /api/reviews/:id/status

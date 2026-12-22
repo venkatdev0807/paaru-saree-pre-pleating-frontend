@@ -42,7 +42,7 @@ function toServicePayload(payload, includeActive = false) {
 // Public: GET /api/services
 export async function getServices() {
   const { data } = await api.get('/api/services');
-  return extractArray(data).map(adaptService).filter(Boolean);
+  return extractArray(data, 'services').map(adaptService).filter(Boolean);
 }
 
 // Protected: GET /api/services/:id? (falls back cleanly to list lookup since backend spec lists GET /api/services)

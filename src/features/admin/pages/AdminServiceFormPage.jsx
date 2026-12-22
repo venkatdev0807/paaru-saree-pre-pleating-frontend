@@ -6,7 +6,7 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import { createService, getServiceById, updateService } from '../../services/services/serviceApi.js';
 import { validateServiceForm } from '../../../utils/validators.js';
 import Button from '../../../components/common/Button.jsx';
-import ImageWithFallback from '../../../components/common/ImageWithFallback.jsx';
+import ImageUploadField from '../../../components/common/ImageUploadField.jsx';
 
 const EMPTY_FORM = {
   serviceName: '',
@@ -110,7 +110,7 @@ export default function AdminServiceFormPage() {
           {isEdit ? 'Edit Service' : 'Create New Service'}
         </h1>
         <p className="mt-1 text-sm text-[#5F4B51]">
-          Fields match the backend service API (<span className="font-mono text-xs">service_name, description, price, duration, image</span>).
+          Add clear service details, pricing, and a photo so customers can book easily.
         </p>
       </div>
 
@@ -198,38 +198,15 @@ export default function AdminServiceFormPage() {
             {errors.description ? <p className="mt-1 text-xs text-[#991B1B]">{errors.description}</p> : null}
           </div>
 
-          <div className="space-y-3">
-            <div>
-              <label htmlFor="svc-image" className="block text-sm font-medium text-[#24161A] mb-1.5">
-                Image URL (optional)
-              </label>
-              <input
-                id="svc-image"
-                type="text"
-                value={values.image}
-                onChange={(e) => handleChange('image', e.target.value)}
-                placeholder="https://... or /uploads/service.jpg"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#FCF9F5] border border-[#D8C8B6] rounded-sm focus:bg-white focus:border-[#5A1221] focus:outline-none"
-              />
-              {errors.image ? (
-                <p className="mt-1 text-xs text-[#991B1B]">{errors.image}</p>
-              ) : (
-                <p className="mt-1 text-xs text-[#826D73]">
-                  The backend accepts image as a URL field in JSON (no separate service image upload endpoint exists).
-                </p>
-              )}
-            </div>
-
-            {values.image ? (
-              <div className="aspect-[4/3] max-w-xs border border-[#E4D8CA] rounded-sm overflow-hidden bg-[#F6F0E8]">
-                <ImageWithFallback
-                  src={values.image}
-                  alt={values.serviceName || 'Service image preview'}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            ) : null}
-          </div>
+          <ImageUploadField
+            label="Service Image (optional)"
+            value={values.image}
+            onChange={(url) => handleChange('image', url)}
+            folder="/paaru-saree/services"
+            helperText="JPG, PNG, WebP, or GIF (max 10 MB). Stored securely via ImageKit."
+            error={errors.image}
+            disabled={saving}
+          />
 
           {isEdit ? (
             <label className="inline-flex items-center gap-2.5 text-sm text-[#24161A] cursor-pointer">

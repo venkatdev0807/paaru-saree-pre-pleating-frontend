@@ -53,7 +53,7 @@ export async function getInquiries() {
   const { data } = await api.get('/api/inquiries', {
     requiresAuth: true,
   });
-  return extractArray(data).map(adaptInquiry).filter(Boolean);
+  return extractArray(data, 'inquiries').map(adaptInquiry).filter(Boolean);
 }
 
 // Protected: lookup single inquiry via GET /api/inquiries

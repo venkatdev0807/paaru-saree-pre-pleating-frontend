@@ -31,7 +31,7 @@ export function adaptPost(raw) {
 // Public: GET /api/posts
 export async function getPublishedPosts() {
   const { data } = await api.get('/api/posts');
-  return extractArray(data).map(adaptPost).filter(Boolean);
+  return extractArray(data, 'posts').map(adaptPost).filter(Boolean);
 }
 
 // Protected: GET /api/posts/admin
@@ -39,7 +39,7 @@ export async function getAdminPosts() {
   const { data } = await api.get('/api/posts/admin', {
     requiresAuth: true,
   });
-  return extractArray(data).map(adaptPost).filter(Boolean);
+  return extractArray(data, 'posts').map(adaptPost).filter(Boolean);
 }
 
 // Protected: POST /api/posts

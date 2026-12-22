@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, MessageCircle } from 'lucide-react';
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle.js';
 import { useBusiness } from '../../../context/BusinessContext.jsx';
 import { getServiceById } from '../services/serviceApi.js';
+import { ENV } from '../../../config/env.js';
 import { BRAND_FALLBACK } from '../../../utils/constants.js';
 import { formatCurrency } from '../../../utils/formatters.js';
 import { buildServiceInquiryWhatsAppMessage, buildWhatsAppUrl } from '../../../utils/whatsapp.js';
@@ -73,12 +74,11 @@ export default function ServiceDetailPage() {
     );
   }
 
-  const whatsappUrl = business?.whatsappNumber
-    ? buildWhatsAppUrl(
-        business.whatsappNumber,
-        buildServiceInquiryWhatsAppMessage(service.serviceName, business.businessName || BRAND_FALLBACK.name)
-      )
-    : null;
+  const whatsappNumber = business?.whatsappNumber || ENV.WHATSAPP_NUMBER;
+  const whatsappUrl = buildWhatsAppUrl(
+    whatsappNumber,
+    buildServiceInquiryWhatsAppMessage(service.serviceName, business?.businessName || BRAND_FALLBACK.name)
+  );
 
   return (
     <div className="py-10 lg:py-16">

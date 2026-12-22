@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Upload, Images, Play } from 'lucide-react';
+import { Plus, Pencil, Trash2, Upload, Images, Play, RefreshCw } from 'lucide-react';
 import { useDocumentTitle } from '../../../hooks/useDocumentTitle.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import {
@@ -116,6 +116,25 @@ export default function AdminWorksPage() {
       mediaType: isVideo ? 'video' : 'image',
       previewUrl: URL.createObjectURL(file),
     }));
+  };
+
+  const handleRemoveSelectedMedia = () => {
+    setFormErrors((prev) => ({ ...prev, media: undefined }));
+    if (editingPost) {
+      setForm((prev) => ({
+        ...prev,
+        file: null,
+        mediaType: editingPost.mediaType || 'image',
+        previewUrl: editingPost.mediaUrl ? resolveMediaUrl(editingPost.mediaUrl) : '',
+      }));
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        file: null,
+        mediaType: 'image',
+        previewUrl: '',
+      }));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -316,33 +335,69 @@ export default function AdminWorksPage() {
             />
           </div>
 
-          <div>
-            <span className="block text-sm font-medium text-[#24161A] mb-1.5">
-              Media File {editingPost ? '(optional replacement)' : '*'}
+          <div className="space-y-3">
+            <span className="block text-sm font-medium text-[#24161A]">
+              Photo or Video {editingPost ? '(optional replacement)' : '*'}
             </span>
-            <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#F6F0E8] hover:bg-[#EDE3D7] border border-[#E4D8CA] rounded-sm cursor-pointer">
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              {form.file ? 'Change Selected File' : 'Choose Image or Video'}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
-                onChange={handleFileSelect}
-                className="sr-only"
-              />
-            </label>
-            <p className="mt-1 text-xs text-[#826D73]">
-              JPG, PNG, WebP, GIF, MP4, WebM, or MOV (max 50 MB).
-            </p>
-            {formErrors.media ? <p className="mt-1 text-xs text-[#991B1B]">{formErrors.media}</p> : null}
 
             {form.previewUrl ? (
-              <div className="mt-3 aspect-[4/3] max-h-52 border border-[#E4D8CA] rounded-sm overflow-hidden bg-[#F6F0E8]">
-                {form.mediaType === 'video' ? (
-                  <video src={form.previewUrl} controls className="w-full h-full object-contain bg-black" />
-                ) : (
-                  <img src={form.previewUrl} alt="Work preview" className="w-full h-full object-cover" />
-                )}
+              <div className="space-y-3">
+                <div className="aspect-[4/3] max-h-52 border border-[#E4D8CA] rounded-sm overflow-hidden bg-[#F6F0E8]">
+                  {form.mediaType === 'video' ? (
+                    <video src={form.previewUrl} controls className="w-full h-full object-contain bg-black" />
+                  ) : (
+                    <img src={form.previewUrl} alt="Work preview" className="w-full h-full object-cover" />
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#24161A] bg-[#F6F0E8] hover:bg-[#EDE3D7] border border-[#D8C8B6] rounded-sm cursor-pointer">
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    Replace Media
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                      onChange={(e) => {
+                        handleFileSelect(e);
+                        e.target.value = '';
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                  {form.file ? (
+                    <button
+                      type="button"
+                      onClick={handleRemoveSelectedMedia}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#991B1B] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-sm cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
               </div>
+            ) : (
+              <label className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-[#5A1221] bg-[#FCF9F5] hover:bg-[#F6E7EA] border border-dashed border-[#C8A45D] rounded-sm cursor-pointer">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                Upload Image or Video
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+                  onChange={(e) => {
+                    handleFileSelect(e);
+                    e.target.value = '';
+                  }}
+                  className="sr-only"
+                />
+              </label>
+            )}
+
+            <p className="text-xs text-[#826D73]">
+              JPG, PNG, WebP, GIF, MP4, WebM, or MOV (max 50 MB).
+            </p>
+            {formErrors.media ? (
+              <p className="text-xs text-[#991B1B]" role="alert">
+                {formErrors.media}
+              </p>
             ) : null}
           </div>
 

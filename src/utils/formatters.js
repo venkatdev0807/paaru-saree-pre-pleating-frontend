@@ -44,16 +44,51 @@ export function formatFullAddress(business) {
     .join(', ');
 }
 
-export function extractArray(payload) {
+export function extractArray(payload, preferredKey) {
   if (Array.isArray(payload)) return payload;
-  if (payload && Array.isArray(payload.data)) return payload.data;
-  return [];
+  if (!payload || typeof payload !== 'object') return [];
+  if (preferredKey && Array.isArray(payload[preferredKey])) return payload[preferredKey];
+  if (Array.isArray(payload.data)) return payload.data;
+
+  const knownKeys = [
+    'services',
+    'posts',
+    'reviews',
+    'inquiries',
+    'conversations',
+    'messages',
+    'businesses',
+    'items',
+    'results',
+  ];
+  for (const key of knownKeys) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+
+  if (payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data)) {
+    return extractArray(payload.data, preferredKey);
+  }
+
+  const firstArray = Object.values(payload).find((value) => Array.isArray(value));
+  return firstArray || [];
 }
 
-export function extractObject(payload) {
-  if (!payload || typeof payload !== 'object') return null;
+export function extractObject(payload, preferredKey) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  if (preferredKey && Object.prototype.hasOwnProperty.call(payload, preferredKey)) {
+    const val = payload[preferredKey];
+    if (val === null) return null;
+    if (typeof val === 'object' && !Array.isArray(val)) return val;
+  }
   if (payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data)) {
     return payload.data;
+  }
+
+  const knownKeys = ['business', 'admin', 'service', 'post', 'review', 'inquiry', 'conversation', 'profile', 'user'];
+  for (const key of knownKeys) {
+    if (payload[key] && typeof payload[key] === 'object' && !Array.isArray(payload[key])) {
+      return payload[key];
+    }
   }
   return payload;
 }
