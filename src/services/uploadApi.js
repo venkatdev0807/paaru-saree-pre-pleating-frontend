@@ -36,7 +36,7 @@ export async function uploadImage(file, { folder = '/paaru-saree', onUploadProgr
   }
 
   const formData = new FormData();
-  formData.append('image', file);
+  formData.append("media", file);
   if (folder) {
     formData.append('folder', folder);
   }

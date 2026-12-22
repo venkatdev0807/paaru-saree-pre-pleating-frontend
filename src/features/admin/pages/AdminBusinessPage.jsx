@@ -174,7 +174,7 @@ export default function AdminBusinessPage() {
                 type="tel"
                 value={values.whatsappNumber}
                 onChange={(e) => handleChange('whatsappNumber', e.target.value)}
-                placeholder="917842201307"
+                placeholder="918978450813"
                 className="w-full px-3.5 py-2.5 text-sm bg-[#FCF9F5] border border-[#D8C8B6] rounded-sm focus:bg-white focus:border-[#5A1221] focus:outline-none tabular-nums"
               />
               {errors.whatsappNumber ? (

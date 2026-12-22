@@ -16,7 +16,7 @@ npm run build
 
 ```env
 VITE_API_BASE_URL=https://paaru-saree-pre-pleating-backend.onrender.com
-VITE_WHATSAPP_NUMBER=917842201307
+VITE_WHATSAPP_NUMBER=918978450813
 ```
 
 ## Architecture Summary

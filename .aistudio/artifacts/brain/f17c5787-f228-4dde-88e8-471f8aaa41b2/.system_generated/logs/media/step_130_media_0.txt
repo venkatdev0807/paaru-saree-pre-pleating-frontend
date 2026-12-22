@@ -179,8 +179,8 @@ Do not attach JWT authentication to public customer APIs.
     "id": 1,
     "business_name": "Paaru's Saree Pre-Pleating",
     "description": "Professional saree pre-pleating services.",
-    "phone": "7842201307",
-    "whatsapp_number": "917842201307",
+    "phone": "8978450813",
+    "whatsapp_number": "918978450813",
     "email": "business@example.com",
     "address": "Business Address",
     "city": "Hyderabad",
@@ -215,8 +215,8 @@ Use the actual API response instead of the example values above.
 {
   "business_name": "Paaru's Saree Pre-Pleating",
   "description": "Professional saree pre-pleating services.",
-  "phone": "7842201307",
-  "whatsapp_number": "917842201307",
+  "phone": "8978450813",
+  "whatsapp_number": "918978450813",
   "email": "business@example.com",
   "address": "Business Address",
   "city": "Hyderabad",
@@ -539,7 +539,7 @@ Customers should be able to select a service, enter their details, submit an inq
   "success": true,
   "message": "Inquiry submitted successfully",
   "inquiry_id": 1,
-  "whatsapp_url": "https://wa.me/917842201307?text=..."
+  "whatsapp_url": "https://wa.me/918978450813?text=..."
 }
 ```
 
