@@ -1,0 +1,1235 @@
+# Google AI Studio Prompt — Complete Backend API Integration for Paaru's Saree Pre-Pleating
+
+You are working on the frontend of **Paaru's Saree Pre-Pleating**. The backend is already developed, connected to TiDB Cloud MySQL, and deployed on Render.
+
+Your task is to integrate **ALL existing backend APIs** into the frontend. Do not leave any API unused if it has a corresponding frontend feature.
+
+## 1. Project information
+
+**Business:** Paaru's Saree Pre-Pleating  
+**Tagline:** Drape It, Flaunt It, Follow It.  
+**Location:** Hyderabad, Telangana, India.
+
+**Backend base URL:**
+
+`https://paaru-saree-pre-pleating-backend.onrender.com`
+
+**API documentation / Swagger:**
+
+`https://paaru-saree-pre-pleating-backend.onrender.com/api-docs`
+
+Use this deployed URL for all API requests. Do not use localhost in production frontend code.
+
+## 2. Mandatory integration rules
+
+1. Integrate every API listed in this document.
+2. Use a centralized API service layer. Do not write fetch or Axios requests separately throughout components.
+3. Use environment configuration for the API base URL.
+4. Use `async/await` and handle loading, success, empty, and error states.
+5. Do not hardcode business profile, service, post, review, inquiry, or chat data.
+6. Fetch dynamic information from the backend.
+7. Preserve the existing frontend design and styling. Do not redesign the website unnecessarily.
+8. Make all pages responsive on desktop, tablet, and mobile.
+9. Protect all admin pages and admin actions.
+10. Never expose JWT secrets, database credentials, or other backend credentials in frontend code.
+11. Do not store admin passwords in local storage.
+12. Do not assume an API succeeded until its response confirms success.
+13. Do not create fake success messages or fake API data.
+14. Do not invent additional backend endpoints. If an endpoint is missing, report it instead of silently implementing a fake integration.
+15. Keep all API integration code organized and reusable.
+
+---
+
+# 3. Authentication and admin access
+
+## A. Admin registration
+
+**Method:** POST  
+**Endpoint:** `/api/admin/register`
+
+**Full URL:**
+
+`https://paaru-saree-pre-pleating-backend.onrender.com/api/admin/register`
+
+**Request payload:**
+
+```json
+{
+  "name": "Admin Name",
+  "email": "admin@example.com",
+  "password": "StrongPassword123"
+}
+```
+
+**Expected successful response example:**
+
+```json
+{
+  "success": true,
+  "message": "Admin registered successfully"
+}
+```
+
+**Frontend usage:**
+- Admin account creation, if registration is enabled.
+- Do not display public admin registration on the customer website.
+- Registration should be available only through an appropriately restricted setup flow.
+
+## B. Admin login
+
+**Method:** POST  
+**Endpoint:** `/api/admin/login`
+
+**Request payload:**
+
+```json
+{
+  "email": "admin@example.com",
+  "password": "StrongPassword123"
+}
+```
+
+**Successful response example:**
+
+```json
+{
+  "success": true,
+  "message": "Login successful",
+  "token": "JWT_TOKEN",
+  "admin": {
+    "id": 1,
+    "name": "Admin Name",
+    "email": "admin@example.com"
+  }
+}
+```
+
+**Frontend usage:**
+- Admin login page.
+- On successful login, save the JWT securely.
+- Redirect the admin to the dashboard.
+- Never expose the token in the UI or logs.
+- Do not store the password.
+
+## C. Admin profile
+
+**Method:** GET  
+**Endpoint:** `/api/admin/profile`
+
+**Headers:**
+
+```http
+Authorization: Bearer JWT_TOKEN
+```
+
+**Frontend usage:**
+- Verify the logged-in admin session.
+- Display admin information.
+- Protect admin routes.
+- If the API returns 401 or 403, clear the invalid session and redirect to login.
+
+## D. Authentication requirements
+
+Create a centralized authentication mechanism.
+
+Every protected API request must include:
+
+```http
+Authorization: Bearer JWT_TOKEN
+```
+
+Create reusable functions such as:
+
+- `loginAdmin()`
+- `registerAdmin()`
+- `getAdminProfile()`
+- `logoutAdmin()`
+- `isAuthenticated()`
+
+Implement:
+
+- Admin login and logout.
+- Protected admin routes.
+- Authentication persistence across page refreshes.
+- Session validation using the profile API.
+- Automatic handling of expired or invalid tokens.
+- A common unauthorized response handler.
+
+Do not attach JWT authentication to public customer APIs.
+
+---
+
+# 4. Business profile APIs
+
+## A. Get business profile
+
+**Method:** GET  
+**Endpoint:** `/api/business`
+
+**Full URL:**
+
+`https://paaru-saree-pre-pleating-backend.onrender.com/api/business`
+
+**Successful response example:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "business_name": "Paaru's Saree Pre-Pleating",
+    "description": "Professional saree pre-pleating services.",
+    "phone": "7842201307",
+    "whatsapp_number": "917842201307",
+    "email": "business@example.com",
+    "address": "Business Address",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "pincode": "500001",
+    "opening_hours": "Mon-Sat, 10 AM - 7 PM",
+    "profile_image": null
+  }
+}
+```
+
+**Frontend usage:**
+- Homepage business information.
+- About section.
+- Contact page.
+- Footer.
+- Phone and WhatsApp contact links.
+- Business address and opening hours.
+
+Use the actual API response instead of the example values above.
+
+## B. Create business profile
+
+**Method:** POST  
+**Endpoint:** `/api/business`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "business_name": "Paaru's Saree Pre-Pleating",
+  "description": "Professional saree pre-pleating services.",
+  "phone": "7842201307",
+  "whatsapp_number": "917842201307",
+  "email": "business@example.com",
+  "address": "Business Address",
+  "city": "Hyderabad",
+  "state": "Telangana",
+  "pincode": "500001",
+  "opening_hours": "Mon-Sat, 10 AM - 7 PM"
+}
+```
+
+**Frontend usage:**
+- Admin dashboard business profile creation.
+
+## C. Update business profile
+
+**Method:** PUT  
+**Endpoint:** `/api/business/{id}`
+
+**Authentication:** Required.
+
+**Example URL:**
+
+`/api/business/1`
+
+**Request payload:** Same business profile fields as above.
+
+**Frontend usage:**
+- Admin dashboard.
+- Edit business information.
+- Update contact details, address, opening hours, and description.
+
+After updating, refresh the business profile displayed on the public website.
+
+---
+
+# 5. Services APIs
+
+## A. Get active services
+
+**Method:** GET  
+**Endpoint:** `/api/services`
+
+**Authentication:** Not required.
+
+**Expected response example:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "service_name": "Saree Pre-Pleating",
+      "description": "Professional saree pre-pleating with perfect finishing.",
+      "price": 250,
+      "duration": "30 minutes",
+      "image": null,
+      "is_active": 1
+    }
+  ]
+}
+```
+
+**Frontend usage:**
+- Homepage services section.
+- Services page.
+- Service detail cards.
+- Customer inquiry form service selection.
+
+Display only active services returned by the API.
+
+## B. Create service
+
+**Method:** POST  
+**Endpoint:** `/api/services`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "service_name": "Saree Pre-Pleating",
+  "description": "Professional saree pre-pleating with perfect finishing.",
+  "price": 250,
+  "duration": "30 minutes",
+  "image": "IMAGE_URL"
+}
+```
+
+**Frontend usage:**
+- Admin dashboard → Add Service.
+
+## C. Update service
+
+**Method:** PUT  
+**Endpoint:** `/api/services/{id}`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "service_name": "Saree Pre-Pleating",
+  "description": "Updated service description",
+  "price": 300,
+  "duration": "30 minutes",
+  "image": "IMAGE_URL",
+  "is_active": true
+}
+```
+
+**Frontend usage:**
+- Admin dashboard → Edit Service.
+- Update service details and activate/deactivate services.
+
+## D. Delete service
+
+**Method:** DELETE  
+**Endpoint:** `/api/services/{id}`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin dashboard → Delete Service.
+- Ask for confirmation before deletion.
+- Refresh the services list after successful deletion.
+
+---
+
+# 6. My Works — Posts and gallery APIs
+
+My Works is a separate public showcase of the business's completed work.
+
+It supports images and videos.
+
+Only the admin can create, edit, delete, and publish posts.
+
+## A. Get public published posts
+
+**Method:** GET  
+**Endpoint:** `/api/posts`
+
+**Authentication:** Not required.
+
+**Expected response example:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "title": "Beautiful Bridal Saree Pleating",
+      "description": "Elegant finishing for a special occasion.",
+      "media_type": "image",
+      "media_url": "/uploads/example.jpg",
+      "is_published": 1,
+      "created_at": "2026-12-22T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+**Frontend usage:**
+- Public My Works page.
+- Homepage gallery preview.
+- Image and video showcase.
+- Display only published posts returned by the backend.
+
+**Important:** If `media_url` is a relative path such as `/uploads/example.jpg`, construct its public URL using the backend base URL:
+
+`https://paaru-saree-pre-pleating-backend.onrender.com/uploads/example.jpg`
+
+Do not prepend the base URL if the backend already returns a complete HTTP/HTTPS URL.
+
+## B. Get all posts for admin
+
+**Method:** GET  
+**Endpoint:** `/api/posts/admin`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin dashboard → My Works management.
+- Show published and unpublished posts.
+- Allow the admin to manage all posts.
+
+## C. Create post
+
+**Method:** POST  
+**Endpoint:** `/api/posts`
+
+**Authentication:** Required.
+
+**Content-Type:** `multipart/form-data`
+
+**FormData fields:**
+
+| Field | Type | Required |
+|---|---|---|
+| title | Text | Yes |
+| description | Text | No |
+| media | File | Yes |
+
+Example:
+
+```javascript
+const formData = new FormData();
+
+formData.append("title", "Bridal Saree Pre-Pleating");
+formData.append("description", "Beautiful finishing");
+formData.append("media", selectedFile);
+```
+
+Send the FormData with the JWT authorization header. Do not manually set the multipart Content-Type boundary when using browser FormData.
+
+**Frontend usage:**
+- Admin dashboard → Add My Works post.
+- Support image and video uploads.
+- Show upload progress or loading state.
+- Validate accepted file types and reasonable file size before submission.
+
+## D. Update post
+
+**Method:** PUT  
+**Endpoint:** `/api/posts/{id}`
+
+**Authentication:** Required.
+
+**Content-Type:** `multipart/form-data`
+
+**FormData fields:**
+
+| Field | Type | Required |
+|---|---|---|
+| title | Text | No |
+| description | Text | No |
+| media | File | No |
+
+**Frontend usage:**
+- Admin dashboard → Edit post.
+- Allow text updates without uploading a new file.
+- Allow replacing existing media.
+- Display the existing media before editing.
+
+## E. Publish or unpublish post
+
+**Method:** PATCH  
+**Endpoint:** `/api/posts/{id}/publish`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "is_published": true
+}
+```
+
+To unpublish:
+
+```json
+{
+  "is_published": false
+}
+```
+
+**Frontend usage:**
+- Admin dashboard → Publish/Unpublish toggle.
+- Public My Works page must display only published posts.
+
+## F. Delete post
+
+**Method:** DELETE  
+**Endpoint:** `/api/posts/{id}`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin dashboard → Delete post.
+- Confirmation required.
+- Refresh post list after successful deletion.
+
+---
+
+# 7. Customer inquiry APIs and WhatsApp integration
+
+This is a critical business workflow.
+
+Customers should be able to select a service, enter their details, submit an inquiry, and then continue the conversation through WhatsApp.
+
+## A. Submit customer inquiry
+
+**Method:** POST  
+**Endpoint:** `/api/inquiries`
+
+**Authentication:** Not required.
+
+**Request payload:**
+
+```json
+{
+  "customer_name": "Customer Name",
+  "phone": "9876543210",
+  "whatsapp_number": "919876543210",
+  "email": "customer@example.com",
+  "service_id": 1,
+  "event_date": "2027-01-15",
+  "saree_quantity": 3,
+  "message": "I need saree pre-pleating for a family function."
+}
+```
+
+**Successful response example:**
+
+```json
+{
+  "success": true,
+  "message": "Inquiry submitted successfully",
+  "inquiry_id": 1,
+  "whatsapp_url": "https://wa.me/917842201307?text=..."
+}
+```
+
+Use the actual `whatsapp_url` returned by the backend. Do not create a different WhatsApp URL when this field is provided.
+
+**Frontend workflow:**
+
+1. Customer selects a service.
+2. Customer enters their name, phone, WhatsApp number, email, event date, saree quantity, and message.
+3. Validate required fields.
+4. Submit the inquiry to the backend.
+5. Wait for successful API response.
+6. Display a success notification.
+7. Open the returned `whatsapp_url` in a new tab or window.
+8. Customer reviews and manually sends the prefilled WhatsApp message.
+
+Example:
+
+```javascript
+const response = await submitInquiry(formData);
+
+if (response.success && response.whatsapp_url) {
+  window.open(response.whatsapp_url, "_blank", "noopener,noreferrer");
+}
+```
+
+Do not open WhatsApp before the inquiry has been saved successfully.
+
+Do not claim that a WhatsApp message was sent automatically. The customer must manually send it.
+
+If the browser blocks the new tab, show a clear WhatsApp link or button that the customer can click.
+
+## B. Get all inquiries
+
+**Method:** GET  
+**Endpoint:** `/api/inquiries`
+
+**Authentication:** Required.
+
+**Expected response example:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "customer_name": "Customer Name",
+      "phone": "9876543210",
+      "whatsapp_number": "919876543210",
+      "email": "customer@example.com",
+      "service_id": 1,
+      "service_name": "Saree Pre-Pleating",
+      "event_date": "2027-01-15",
+      "saree_quantity": 3,
+      "message": "Need pre-pleating for a family function.",
+      "status": "new",
+      "created_at": "2026-12-22T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+**Frontend usage:**
+- Admin dashboard → Inquiries.
+- Display customer details.
+- Display requested service and event date.
+- Display saree quantity and message.
+- Show inquiry status.
+- Provide phone and WhatsApp contact actions.
+- Allow filtering by inquiry status.
+
+## C. Update inquiry status
+
+**Method:** PUT  
+**Endpoint:** `/api/inquiries/{id}/status`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "status": "contacted"
+}
+```
+
+Allowed values:
+
+- `new`
+- `contacted`
+- `completed`
+- `cancelled`
+
+**Frontend usage:**
+- Admin dashboard → Update inquiry status.
+- Refresh the inquiry list after updating.
+
+---
+
+# 8. Customer reviews APIs
+
+Customers can submit reviews. Reviews must be approved by the admin before appearing publicly.
+
+## A. Submit customer review
+
+**Method:** POST  
+**Endpoint:** `/api/reviews`
+
+**Authentication:** Not required.
+
+**Request payload:**
+
+```json
+{
+  "customer_name": "Customer Name",
+  "rating": 5,
+  "review_text": "Excellent saree pre-pleating service. Very neat finishing."
+}
+```
+
+**Successful response example:**
+
+```json
+{
+  "success": true,
+  "message": "Review submitted successfully",
+  "review_id": 1
+}
+```
+
+**Frontend usage:**
+- Customer review form.
+- Allow a rating from 1 to 5.
+- Show a confirmation that the review was submitted and is awaiting approval.
+- Do not immediately display a pending review publicly.
+
+## B. Get approved reviews
+
+**Method:** GET  
+**Endpoint:** `/api/reviews`
+
+**Authentication:** Not required.
+
+**Expected response example:**
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "customer_name": "Customer Name",
+      "rating": 5,
+      "review_text": "Excellent service.",
+      "status": "approved",
+      "created_at": "2026-12-22T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+**Frontend usage:**
+- Homepage testimonials.
+- Public reviews section.
+- Reviews page.
+- Display only the approved reviews returned by the API.
+
+## C. Get all reviews for admin
+
+**Method:** GET  
+**Endpoint:** `/api/reviews/admin`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin dashboard → Review management.
+- Display pending, approved, and rejected reviews.
+
+## D. Approve, reject, or change review status
+
+**Method:** PATCH  
+**Endpoint:** `/api/reviews/{id}/status`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "status": "approved"
+}
+```
+
+Allowed values:
+
+- `pending`
+- `approved`
+- `rejected`
+
+**Frontend usage:**
+- Admin dashboard → Approve or reject reviews.
+- Public website must show only approved reviews.
+
+## E. Delete review
+
+**Method:** DELETE  
+**Endpoint:** `/api/reviews/{id}`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin dashboard → Delete review.
+- Ask for confirmation before deleting.
+
+---
+
+# 9. Customer chat APIs
+
+Implement a customer-to-business chat feature with conversation history.
+
+The backend supports customer conversations and admin replies.
+
+## A. Start a new conversation
+
+**Method:** POST  
+**Endpoint:** `/api/chat/conversations`
+
+**Authentication:** Not required.
+
+**Request payload:**
+
+```json
+{
+  "customer_name": "Customer Name",
+  "customer_phone": "9876543210",
+  "message": "Hello, I want to know about your saree pre-pleating services."
+}
+```
+
+**Successful response example:**
+
+```json
+{
+  "success": true,
+  "message": "Conversation created successfully",
+  "conversation_id": 1
+}
+```
+
+**Frontend usage:**
+- Customer chat widget.
+- First-time customer chat.
+- Save the returned conversation ID for subsequent messages.
+
+## B. Customer sends another message
+
+**Method:** POST  
+**Endpoint:** `/api/chat/conversations/{id}/messages`
+
+**Authentication:** Not required.
+
+**Request payload:**
+
+```json
+{
+  "customer_phone": "9876543210",
+  "message": "Can you tell me the price?"
+}
+```
+
+**Frontend usage:**
+- Customer chat window.
+- Send messages to an existing open conversation.
+- Show the message after the backend confirms it was saved.
+
+## C. Admin gets all conversations
+
+**Method:** GET  
+**Endpoint:** `/api/chat/admin/conversations`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin dashboard → Chat inbox.
+- Show customer name and phone.
+- Show latest message.
+- Show conversation status.
+- Show unread message indicators.
+
+## D. Admin gets conversation messages
+
+**Method:** GET  
+**Endpoint:** `/api/chat/admin/conversations/{id}/messages`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Admin chat window.
+- Display full conversation history.
+- Differentiate customer messages and admin replies.
+- Display timestamps.
+
+## E. Admin replies to customer
+
+**Method:** POST  
+**Endpoint:** `/api/chat/admin/conversations/{id}/messages`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "message": "Hello! Thank you for contacting Paaru's Saree Pre-Pleating. How can we help you?"
+}
+```
+
+**Frontend usage:**
+- Admin chat inbox.
+- Send replies to customers.
+- Update the chat window after successful submission.
+
+## F. Mark customer messages as read
+
+**Method:** PATCH  
+**Endpoint:** `/api/chat/admin/conversations/{id}/read`
+
+**Authentication:** Required.
+
+**Frontend usage:**
+- Mark incoming customer messages as read when an admin opens the conversation.
+- Update unread indicators.
+
+## G. Change conversation status
+
+**Method:** PATCH  
+**Endpoint:** `/api/chat/admin/conversations/{id}/status`
+
+**Authentication:** Required.
+
+**Request payload:**
+
+```json
+{
+  "status": "closed"
+}
+```
+
+Allowed values:
+
+- `open`
+- `closed`
+
+**Frontend usage:**
+- Admin can close or reopen conversations.
+- Display conversation status.
+- Prevent customers from sending messages when the conversation is closed, and handle the backend error appropriately.
+
+**Important chat limitation:** The listed customer chat APIs identify customers using their phone number. Do not treat this as secure customer authentication. Do not invent OTP verification or customer accounts.
+
+---
+
+# 10. Health check and server status
+
+## A. Backend health
+
+**Method:** GET  
+**Endpoint:** `/api/health`
+
+**Full URL:**
+
+`https://paaru-saree-pre-pleating-backend.onrender.com/api/health`
+
+**Successful response example:**
+
+```json
+{
+  "success": true,
+  "message": "Backend and MySQL are connected!",
+  "database": "saree_pleating_db"
+}
+```
+
+**Frontend usage:**
+- Optional admin dashboard server status indicator.
+- Use for diagnostics, not for every page load.
+- Do not expose sensitive server details to public visitors.
+
+## B. Root endpoint
+
+**Method:** GET  
+**Endpoint:** `/`
+
+**Full URL:**
+
+`https://paaru-saree-pre-pleating-backend.onrender.com/`
+
+**Frontend usage:**
+- Basic backend availability check if needed.
+
+---
+
+# 11. Admin dashboard requirements
+
+Build or connect the following admin dashboard sections using the APIs above.
+
+| Admin section | APIs to integrate |
+|---|---|
+| Dashboard overview | Business, services, inquiries, reviews, posts, chat |
+| Business profile | GET, POST, PUT `/api/business` |
+| Services | GET, POST, PUT, DELETE `/api/services` |
+| My Works | GET `/api/posts/admin`, POST, PUT, PATCH publish, DELETE |
+| Inquiries | GET, PUT status `/api/inquiries` |
+| Reviews | GET admin, PATCH status, DELETE |
+| Chat inbox | All `/api/chat/admin/...` APIs |
+| Admin profile | GET `/api/admin/profile` |
+| Login | POST `/api/admin/login` |
+| Logout | Clear frontend authentication state |
+
+Dashboard overview should use real backend information wherever available.
+
+Suggested dashboard cards:
+- Total services.
+- Total inquiries.
+- New inquiries.
+- Pending reviews.
+- Published My Works posts.
+- Open chat conversations.
+
+Calculate totals from fetched data if no dedicated statistics endpoint exists. Do not invent a dashboard statistics API.
+
+---
+
+# 12. Public website requirements
+
+Integrate the APIs into the following customer-facing areas.
+
+| Public website section | API |
+|---|---|
+| Homepage business details | GET `/api/business` |
+| Homepage services | GET `/api/services` |
+| Services page | GET `/api/services` |
+| My Works gallery | GET `/api/posts` |
+| Customer inquiry form | POST `/api/inquiries` |
+| WhatsApp inquiry continuation | Use `whatsapp_url` from inquiry response |
+| Customer testimonials | GET `/api/reviews` |
+| Customer review submission | POST `/api/reviews` |
+| Customer chat | POST `/api/chat/conversations` and POST messages |
+| Contact details | GET `/api/business` |
+
+---
+
+# 13. Centralized API service architecture
+
+Create a clean structure similar to this, adapting it to the existing frontend project:
+
+```text
+src/
+├── services/
+│   ├── apiClient.js
+│   ├── authService.js
+│   ├── businessService.js
+│   ├── serviceService.js
+│   ├── postService.js
+│   ├── inquiryService.js
+│   ├── reviewService.js
+│   ├── chatService.js
+│   └── healthService.js
+│
+├── context/
+│   └── AuthContext.jsx
+│
+├── components/
+│   ├── ProtectedRoute.jsx
+│   └── ...
+│
+├── pages/
+│   ├── public/
+│   └── admin/
+│
+└── ...
+```
+
+Use the existing project structure if it already has equivalent files. Do not create duplicate service layers.
+
+## API client
+
+Configure one reusable API client.
+
+Example using Axios:
+
+```javascript
+import axios from "axios";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "https://paaru-saree-pre-pleating-backend.onrender.com";
+
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    Accept: "application/json"
+  }
+});
+
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem("adminToken");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Clear invalid admin session and redirect to login
+      // Do not automatically log out for public requests
+      // without checking the request context.
+    }
+
+    return Promise.reject(error);
+  }
+);
+
+export default apiClient;
+```
+
+The above is a starting example. Implement the unauthorized handler carefully so public customer requests are not affected.
+
+Set the frontend environment variable:
+
+```env
+VITE_API_BASE_URL=https://paaru-saree-pre-pleating-backend.onrender.com
+```
+
+Never place backend credentials or secrets in frontend environment variables.
+
+---
+
+# 14. API error handling
+
+Handle the following cases throughout the application:
+
+- `400` — Invalid request or validation error.
+- `401` — Missing, invalid, or expired authentication.
+- `403` — Admin access denied.
+- `404` — Requested record not found.
+- `409` — Duplicate record or conflict, where applicable.
+- `500` — Backend/server error.
+- Network error — Backend unavailable or request failed.
+- Empty response list — Display a proper empty state.
+
+For every form:
+
+1. Validate inputs before submission.
+2. Disable the submit button while the request is processing.
+3. Prevent accidental duplicate submissions.
+4. Display useful error messages.
+5. Show success only after a successful backend response.
+6. Refresh the relevant data after successful create, update, or delete operations.
+
+Do not display raw stack traces or sensitive server information to customers.
+
+---
+
+# 15. Media upload and image handling
+
+For My Works uploads:
+
+- Use `multipart/form-data`.
+- Send the actual file using the `media` field.
+- Support image and video files.
+- Preview selected media before uploading.
+- Show existing media when editing a post.
+- Handle upload errors.
+- Use the backend's returned media URL.
+- Do not upload a file as a JSON string.
+- Do not assume the media upload succeeded without a successful response.
+
+For service images and business profile images, use the exact mechanism supported by the existing backend. The current documented service and business create/update endpoints accept image/profile image values as JSON fields; do not assume there is a separate upload endpoint. If a file-upload endpoint is required, report that the backend needs one rather than inventing it.
+
+---
+
+# 16. Important business rules
+
+1. No online payments.
+2. No delivery or shipping functionality.
+3. Customers submit inquiries and continue through WhatsApp.
+4. WhatsApp messages are not automatically sent; customers manually send them.
+5. Admin manages business details and all content.
+6. Only published My Works posts are public.
+7. Only approved customer reviews are public.
+8. Only active services should appear in the public services list.
+9. Admin-only actions must require JWT authentication.
+10. Customer-facing APIs should remain accessible without admin login.
+
+---
+
+# 17. Final integration and testing checklist
+
+After integration, test every API and its corresponding frontend feature.
+
+**Authentication**
+- [ ] Admin login.
+- [ ] JWT token handling.
+- [ ] Admin profile.
+- [ ] Protected routes.
+- [ ] Invalid/expired token handling.
+- [ ] Logout.
+
+**Business**
+- [ ] Fetch business profile.
+- [ ] Create business profile.
+- [ ] Update business profile.
+- [ ] Public pages show updated information.
+
+**Services**
+- [ ] Fetch active services.
+- [ ] Create service.
+- [ ] Edit service.
+- [ ] Delete service.
+- [ ] Activate/deactivate service.
+
+**My Works**
+- [ ] Public published posts.
+- [ ] Admin all-posts list.
+- [ ] Upload image.
+- [ ] Upload video.
+- [ ] Edit post.
+- [ ] Replace media.
+- [ ] Publish/unpublish.
+- [ ] Delete post.
+
+**Inquiries**
+- [ ] Submit inquiry.
+- [ ] Verify saved inquiry in admin dashboard.
+- [ ] Verify inquiry ID in response.
+- [ ] Verify returned WhatsApp URL.
+- [ ] Open WhatsApp with prefilled message.
+- [ ] Update inquiry status.
+
+**Reviews**
+- [ ] Submit customer review.
+- [ ] Public page shows approved reviews only.
+- [ ] Admin sees pending reviews.
+- [ ] Approve review.
+- [ ] Reject review.
+- [ ] Delete review.
+
+**Chat**
+- [ ] Start conversation.
+- [ ] Send customer message.
+- [ ] Admin sees conversations.
+- [ ] Admin opens conversation history.
+- [ ] Admin sends reply.
+- [ ] Mark messages as read.
+- [ ] Close conversation.
+- [ ] Reopen conversation.
+
+**General**
+- [ ] Health check.
+- [ ] No localhost URLs in production.
+- [ ] No hardcoded demo data.
+- [ ] Loading and error states.
+- [ ] Mobile responsiveness.
+- [ ] No console errors.
+- [ ] No failed API requests.
+- [ ] No broken image URLs.
+
+---
+
+# 18. Required final report
+
+Once the integration is complete, provide a report containing:
+
+1. Every API successfully integrated.
+2. Every frontend page/component connected to each API.
+3. APIs that failed or could not be integrated.
+4. Any backend changes required.
+5. Authentication and protected-route implementation status.
+6. Image/video upload implementation status.
+7. WhatsApp inquiry workflow test result.
+8. Any remaining bugs.
+9. Confirmation that all hardcoded sample data has been removed.
+
+**Do not stop after integrating only login, business, or services. Integrate all APIs in this specification, including admin authentication, My Works, inquiries, WhatsApp, reviews, and chat.**
+
+Start by inspecting the existing frontend project. Preserve its current design and functionality, then integrate the backend systematically. Do not delete existing working components or replace the website with a new design.

@@ -1,0 +1,6 @@
+{
+  "name": "Paaru's Saree Pre-Pleating",
+  "description": "Drape It, Flaunt It, Follow It. Luxury bridal & silk saree pre-pleating, box folding, and draping studio in Hyderabad with admin dashboard and REST API integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
